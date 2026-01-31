@@ -4,23 +4,66 @@ import Header from './components/Header';
 
 export const revalidate = 600; // 10分ごとにISRでリバリデーション
 
-async function getArticles() {
-  const { data, error } = await supabase
+type Translation = {
+  lang: string;
+  title: string;
+  content: string | null;
+};
+
+type ArticleWithTranslation = Article & {
+  translated_title?: string;
+  translated_content?: string | null;
+};
+
+async function getArticles(lang: string = 'en'): Promise<ArticleWithTranslation[]> {
+  // 記事を取得
+  const { data: articles, error: articlesError } = await supabase
     .from('moltbook_articles')
     .select('*')
     .order('fetched_at', { ascending: false })
     .limit(15);
 
-  if (error) {
-    console.error('Error fetching articles:', error);
+  if (articlesError) {
+    console.error('Error fetching articles:', articlesError);
     return [];
   }
 
-  return data as Article[];
+  if (!articles) return [];
+
+  // 各記事の翻訳を取得
+  const articlesWithTranslations = await Promise.all(
+    articles.map(async (article) => {
+      // 選択された言語の翻訳を取得
+      const { data: translations } = await supabase
+        .from('moltbook_translations')
+        .select('title, content')
+        .eq('article_id', article.id)
+        .eq('lang', lang)
+        .single();
+
+      if (translations) {
+        return {
+          ...article,
+          translated_title: translations.title,
+          translated_content: translations.content,
+        };
+      }
+
+      // フォールバック: 翻訳がない場合はオリジナルを使用
+      return article;
+    })
+  );
+
+  return articlesWithTranslations;
 }
 
-export default async function Home() {
-  const articles = await getArticles();
+export default async function Home({
+  searchParams,
+}: {
+  searchParams: { lang?: string };
+}) {
+  const lang = searchParams.lang || 'en';
+  const articles = await getArticles(lang);
   
   // メイン記事（最初の1件）
   const featuredArticle = articles[0];
@@ -30,7 +73,7 @@ export default async function Home() {
 
   return (
     <>
-      <Header />
+      <Header currentLang={lang} />
       
       <main className="min-h-screen bg-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">

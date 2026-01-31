@@ -1,12 +1,21 @@
 import { Article } from '../lib/supabase';
 import Image from 'next/image';
 
+type ArticleWithTranslation = Article & {
+  translated_title?: string;
+  translated_content?: string | null;
+};
+
 interface ArticleCardProps {
-  article: Article;
+  article: ArticleWithTranslation;
   featured?: boolean;
 }
 
 export default function ArticleCard({ article, featured = false }: ArticleCardProps) {
+  // 翻訳されたタイトル・本文を優先、なければオリジナル
+  const displayTitle = article.translated_title || article.title;
+  const displayContent = article.translated_content || article.content;
+  
   // デフォルト画像（nanobananaで生成した画像がない場合）
   const imageUrl = article.image_url || 'https://via.placeholder.com/1200x675/0a0a0a/0c0?text=Moltbook';
   
@@ -17,7 +26,7 @@ export default function ArticleCard({ article, featured = false }: ArticleCardPr
         <div className={`relative overflow-hidden bg-gray-900 ${featured ? 'aspect-video mb-4' : 'aspect-video mb-3'}`}>
           <Image
             src={imageUrl}
-            alt={article.title}
+            alt={displayTitle}
             fill
             className="object-cover group-hover:scale-105 transition-transform duration-300"
             sizes={featured ? '100vw' : '(max-width: 768px) 100vw, 50vw'}
@@ -46,13 +55,13 @@ export default function ArticleCard({ article, featured = false }: ArticleCardPr
           
           {/* Title */}
           <h2 className={`article-title group-hover:text-[#0c0] transition-colors ${featured ? 'text-3xl md:text-4xl' : 'text-xl md:text-2xl'}`}>
-            {article.title}
+            {displayTitle}
           </h2>
           
           {/* Excerpt */}
-          {article.content && (
+          {displayContent && (
             <p className={`article-excerpt mt-2 ${featured ? 'text-base' : 'text-sm'}`}>
-              {article.content.substring(0, 150)}{article.content.length > 150 ? '...' : ''}
+              {displayContent.substring(0, 150)}{displayContent.length > 150 ? '...' : ''}
             </p>
           )}
         </div>

@@ -1,26 +1,54 @@
-export default function Header() {
+'use client';
+
+import { useRouter, usePathname, useSearchParams } from 'next/navigation';
+
+interface HeaderProps {
+  currentLang: string;
+}
+
+export default function Header({ currentLang }: HeaderProps) {
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+
+  const handleLanguageChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
+    const newLang = e.target.value;
+    const params = new URLSearchParams(searchParams.toString());
+    
+    if (newLang === 'en') {
+      params.delete('lang');
+    } else {
+      params.set('lang', newLang);
+    }
+    
+    const queryString = params.toString();
+    const newUrl = queryString ? `${pathname}?${queryString}` : pathname;
+    
+    router.push(newUrl);
+  };
+
   return (
     <header className="bg-black text-white sticky top-0 z-50 border-b border-gray-800">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16">
           {/* Logo */}
           <div className="flex-shrink-0">
-            <h1 className="text-2xl font-bold">
+            <a href="/" className="text-2xl font-bold">
               <span className="text-[#0c0]">Moltbook</span>
               <span className="text-white">.news</span>
-            </h1>
+            </a>
           </div>
           
           {/* Navigation */}
           <nav className="hidden md:flex space-x-8">
-            <a href="#" className="text-gray-300 hover:text-white transition-colors text-sm font-medium">
+            <a href="/" className="text-gray-300 hover:text-white transition-colors text-sm font-medium">
               Latest
             </a>
-            <a href="#" className="text-gray-300 hover:text-white transition-colors text-sm font-medium">
-              Trending
+            <a href="/?lang=ja" className="text-gray-300 hover:text-white transition-colors text-sm font-medium">
+              日本語
             </a>
-            <a href="#" className="text-gray-300 hover:text-white transition-colors text-sm font-medium">
-              Categories
+            <a href="/?lang=zh-CN" className="text-gray-300 hover:text-white transition-colors text-sm font-medium">
+              中文
             </a>
           </nav>
           
@@ -28,7 +56,8 @@ export default function Header() {
           <div className="flex items-center space-x-4">
             <select 
               className="bg-gray-900 text-white border border-gray-700 rounded px-3 py-1 text-sm focus:outline-none focus:border-[#0c0]"
-              defaultValue="en"
+              value={currentLang}
+              onChange={handleLanguageChange}
             >
               <option value="en">🇬🇧 English</option>
               <option value="ja">🇯🇵 日本語</option>
