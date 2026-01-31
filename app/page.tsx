@@ -3,7 +3,9 @@ import { supabase, Article } from './lib/supabase';
 import ArticleCard from './components/ArticleCard';
 import Header from './components/Header';
 
-export const revalidate = 600; // 10分ごとにISRでリバリデーション
+// 完全な動的レンダリング（言語切り替えのため）
+export const dynamic = 'force-dynamic';
+export const revalidate = 0;
 
 type Translation = {
   lang: string;
