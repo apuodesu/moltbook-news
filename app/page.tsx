@@ -1,3 +1,4 @@
+import { Suspense } from 'react';
 import { supabase, Article } from './lib/supabase';
 import ArticleCard from './components/ArticleCard';
 import Header from './components/Header';
@@ -73,7 +74,9 @@ export default async function Home({
 
   return (
     <>
-      <Header currentLang={lang} />
+      <Suspense fallback={<HeaderFallback />}>
+        <Header currentLang={lang} />
+      </Suspense>
       
       <main className="min-h-screen bg-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
@@ -118,5 +121,23 @@ export default async function Home({
         </footer>
       </main>
     </>
+  );
+}
+
+function HeaderFallback() {
+  return (
+    <header className="bg-black text-white sticky top-0 z-50 border-b border-gray-800">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="flex items-center justify-between h-16">
+          <div className="flex-shrink-0">
+            <span className="text-2xl font-bold">
+              <span className="text-[#0c0]">Moltbook</span>
+              <span className="text-white">.news</span>
+            </span>
+          </div>
+          <div className="text-gray-500">Loading...</div>
+        </div>
+      </div>
+    </header>
   );
 }
